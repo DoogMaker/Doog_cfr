@@ -1,0 +1,6 @@
+[submodule "cpp/mujoco"]
+	path = cpp/mujoco
+	url = https://github.com/scp7518137/mujoco.git
+[submodule "cpp/pinocchio"]
+	path = cpp/pinocchio
+	url = https://github.com/scp7518137/pinocchio.git
