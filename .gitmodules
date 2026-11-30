@@ -16,3 +16,7 @@
 [submodule "cpp/coal"]
 	path = cpp/coal
 	url = https://github.com/scp7518137/coal
+[submodule "rlib/flow_driver"]
+	path = rlib/flow_driver
+	url = https://github.com/DoogMaker/flow_driver.git
+	branch = feature/0.2.0
