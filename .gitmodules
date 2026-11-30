@@ -4,3 +4,15 @@
 [submodule "cpp/pinocchio"]
 	path = cpp/pinocchio
 	url = https://github.com/scp7518137/pinocchio.git
+[submodule "cpp/casadi"]
+	path = cpp/casadi
+	url = https://github.com/scp7518137/casadi.git
+[submodule "cpp/eigenpy"]
+	path = cpp/eigenpy
+	url = https://github.com/scp7518137/eigenpy.git
+[submodule "cpp/CppADCodeGen"]
+	path = cpp/CppADCodeGen
+	url = https://github.com/scp7518137/CppADCodeGen
+[submodule "cpp/coal"]
+	path = cpp/coal
+	url = https://github.com/scp7518137/coal

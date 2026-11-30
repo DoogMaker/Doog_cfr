@@ -1,6 +1,7 @@
 #[cxx::bridge]
 pub mod ffi_pinocchio {
     unsafe extern "C++" {
+        include!("cppad/cg/cppadcg.hpp");
         include!("pinocchio/pinocchio.hpp");
     }
 
