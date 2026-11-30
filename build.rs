@@ -37,4 +37,9 @@ fn main() {
     .std("c++20")
     .warnings(false)
     .compile("Doog_cfr");
+
+    println!("cargo:rustc-link-lib=sdformat14");
+    println!("cargo:rustc-link-lib=mpfr");
+    println!("cargo:rustc-link-lib=gmp");
+
 }

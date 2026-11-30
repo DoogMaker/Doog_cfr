@@ -5,6 +5,8 @@ edition = "2024"
 
 [dependencies]
 cxx = "1.0.205"
+mujoco-rs = { version = "7.2.0", features = ["viewer-ui", "download-static-mujoco"] }
+flow_driver = {path="rlib/flow_driver"}
 
 [build-dependencies]
 cxx-build = "1.0.205"
