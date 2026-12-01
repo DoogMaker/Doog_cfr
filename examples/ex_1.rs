@@ -1,8 +1,7 @@
-use Doog_cfr::mylibs::view::view;
-
+use Doog_cfr::mylibs::view;
 
 fn main() {
-    let robot_path="cpp/mujoco/model/humanoid/humanoid.xml";
-    let arm_path = "robot/agilex_piper_mujoco/models/agilex_piper/piper";
-    view(arm_path);
+    let xml_path = "/home/scpv57/work/Doog_cfr/robot/DOOG-1.SLDASM/output.xml";
+    view::view_pyo3(xml_path).unwrap();
+    println!("Yes");
 }

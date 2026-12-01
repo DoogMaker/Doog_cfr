@@ -1,17 +1,28 @@
-use mujoco_rs::{self, viewer::MjViewer, wrappers::MjModel};
+use std::process::Command;
 
-pub fn view(path: &str) {
-    let model: MjModel = MjModel::from_xml(path)
-    .expect("failed to load model");
+use pyo3::prelude::*;
 
-    let mut data: mujoco_rs::prelude::MjData<&MjModel> = mujoco_rs::prelude::MjData::new(&model);
+const PYTHONPATH: &str="/home/scpv57/work/Doog_cfr/py/src/py:/home/scpv57/work/duck/myduck/microduck_rl/.venv/lib/python3.12/site-packages";
 
-    let mut viewer: MjViewer = MjViewer::launch_passive(&model, 0)
-    .expect("failed to launch viewer");
 
-    while viewer.running() {
-        data.step();
-        viewer.sync_data(&mut data);
-        viewer.render().unwrap();
+pub fn view() {
+    Command::new("uv")
+        .args(["run", "./py/src/py/mujoco_view.py"])
+        .spawn()
+        .expect("Faild to run python");
+}
+
+pub fn view_pyo3(xml_path: &str) -> PyResult<()> {
+    unsafe {
+        std::env::set_var("PYTHONPATH", PYTHONPATH);
     }
+    Python::attach(|py| {
+        let module = py.import("mujoco_view")?;
+
+        module.getattr("viewer")?.call1((xml_path,))?;
+
+        // let value: i32 = result.extract()?;
+        // print!("{value}");
+        Ok(())
+    })
 }
