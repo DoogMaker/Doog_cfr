@@ -3,16 +3,15 @@
 
   <default>
     <default class="doog">
-      <joint frictionloss="0.1" armature="0.005"/>
-      <position kp="50" dampratio="1"/>
+      <joint damping="0.2" frictionloss="1.0" armature="0.03"/>
 
       <default class="visual">
       <geom type="mesh" contype="0" conaffinity="0" group="2"/>
       </default>
 
 
-      <default class="all_collision">
-        <geom type="mesh" contype="2" conaffinity="2" group="3"/>
+      <default class="ground_collision">
+        <geom type="mesh" contype="1" conaffinity="2" group="3"/>
       </default>
 
       <default class="self_collision">
@@ -21,8 +20,7 @@
 
       <default class="chosen_actuator">
         <geom contype="0" conaffinity="0"/>
-        <joint damping="0.053" frictionloss="0.0048" armature="0.0018"/>
-        <position kp="0.55" kv="0.0" forcerange="-0.96 0.96" ctrlrange="-10.0 10.0"/>
+        <position kp="100" kv="2.0" forcerange="-15 15" ctrlrange="-10.0 10.0"/>
       </default>
     </default>
   </default>
@@ -63,91 +61,92 @@
 
   <worldbody>
     <body name="trunk_bash" pos="0 0 0" quat="1 0 0 0" childclass="doog">
-      <freejoint name="trunk_base_freejoint"/>
+    <freejoint name="trunk_base_freejoint"/>
 
     <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="body_link"/>
-    <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="body_link"/>
+    <inertial pos="0.000196248 0 0.0444514" quat="1 0 0 0" mass="7.5394146" diaginertia="0.0443189 0.0405070 0.0738115"/>
+    <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="body_link"/>
     
       <body name="lfleg_link_01" pos="0.24 0.125 0.0499808" quat="0.5 0.5 0.5 0.5">
         <inertial pos="0.0066542 0.000542908 0.0497085" quat="0.991372 0.0387806 0.124948 -0.00806902" mass="0.478093" diaginertia="0.000648563 0.000403583 0.000349347"/>
-        <joint name="lfleg_joint_01" pos="0 0 0" axis="0 0 -1"/>
+        <joint name="lfleg_joint_01" pos="0 0 0" axis="0 0 -1" range="-0.524 0.524"/>
         <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="lfleg_link_01"/>
-        <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lfleg_link_01"/>
+        <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lfleg_link_01"/>
         
         <body name="lfleg_link_02" pos="0.0187 0 0.06" quat="-2.59734e-06 0.707105 2.59735e-06 0.707108">
           <inertial pos="-0.0493622 -0.0242969 0.055501" quat="-0.165717 0.687745 0.169595 0.686136" mass="0.78055" diaginertia="0.00365476 0.0033229 0.000381062"/>
-          <joint name="lfleg_joint_02" pos="0 0 0" axis="0 0 -1"/>
+          <joint name="lfleg_joint_02" pos="0 0 0" axis="0 0 -1" range="-0.031 1.324"/>
           <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="lfleg_link_02"/>
-          <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lfleg_link_02"/>
+          <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lfleg_link_02"/>
           
           <body name="lfleg_link_03" pos="-0.193005 -0.105589 0.0685">
             <inertial pos="0.0497146 0.0794601 -0.00149602" quat="0.645459 0.288784 -0.645494 0.28866" mass="0.267211" diaginertia="0.00134488 0.00128049 6.72321e-05"/>
-            <joint name="lfleg_joint_03" pos="0 0 0" axis="0 0 -1"/>
+            <joint name="lfleg_joint_03" pos="0 0 0" axis="0 0 -1" range="-1.396 0.0"/>
             <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="lfleg_link_03"/>
-            <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lfleg_link_03"/>
+            <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lfleg_link_03"/>
           </body>
         </body>
       </body>
 
       <body name="rfleg_link_01" pos="0.24 -0.125 0.049981" quat="0.499998 -0.5 0.500002 -0.5">
         <inertial pos="0.00675572 0.000533042 0.0498937" quat="0.991626 0.0391071 0.122823 -0.00792282" mass="0.486942" diaginertia="0.000659117 0.000409058 0.000355142"/>
-        <joint name="rfleg_joint_01" pos="0 0 0" axis="0 0 -1"/>
+        <joint name="rfleg_joint_01" pos="0 0 0" axis="0 0 -1" range="-0.524 0.524"/>
         <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="rfleg_link_01"/>
-        <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rfleg_link_01"/>
+        <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rfleg_link_01"/>
         
         <body name="rfleg_link_02" pos="0.018329 0 0.06" quat="-2.59734e-06 0.707105 2.59735e-06 0.707108">
           <inertial pos="-0.0499322 0.0245676 0.0563934" quat="0.165688 0.687741 -0.169623 0.68614" mass="0.771932" diaginertia="0.00364394 0.00331756 0.000375677"/>
-          <joint name="rfleg_joint_02" pos="0 0 0" axis="0 0 -1"/>
+          <joint name="rfleg_joint_02" pos="0 0 0" axis="0 0 -1" range="-1.324 0.031"/>
           <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="rfleg_link_02"/>
-          <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rfleg_link_02"/>
+          <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rfleg_link_02"/>
           
           <body name="rfleg_link_03" pos="-0.196189 0.099549 0.0688713">
             <inertial pos="0.0527303 -0.0729855 -0.00142442" quat="0.288784 0.645458 -0.28866 0.645494" mass="0.258787" diaginertia="0.00134486 0.00128039 6.7134e-05"/>
-            <joint name="rfleg_joint_03" pos="0 0 0" axis="0 0 -1"/>
+            <joint name="rfleg_joint_03" pos="0 0 0" axis="0 0 -1" range="0.0 1.396"/>
             <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="rfleg_link_03"/>
-            <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rfleg_link_03"/>
+            <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rfleg_link_03"/>
           </body>
         </body>
       </body>
       
       <body name="lbleg_link_01" pos="-0.24 0.125 0.049981" quat="0.499998 0.5 -0.500002 -0.5">
         <inertial pos="-0.0066542 -0.000542908 0.0497067" quat="0.991372 -0.0387806 -0.124948 -0.00806902" mass="0.478093" diaginertia="0.000648563 0.000403583 0.000349347"/>
-        <joint name="lbleg_joint_01" pos="0 0 0" axis="0 0 -1"/>
+        <joint name="lbleg_joint_01" pos="0 0 0" axis="0 0 -1" range="-0.524 0.524"/>
         <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="lbleg_link_01"/>
-        <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lbleg_link_01"/>
+        <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lbleg_link_01"/>
         
         <body name="lbleg_link_02" pos="-0.0187 0 0.06" quat="-2.59734e-06 0.707105 -2.59735e-06 -0.707108">
           <inertial pos="-0.0495322 -0.024384 0.0555114" quat="-0.165717 0.687745 0.169595 0.686136" mass="0.781455" diaginertia="0.00365478 0.00332292 0.000381078"/>
-          <joint name="lbleg_jonit_02" pos="0 0 0" axis="0 0 -1"/>
+          <joint name="lbleg_jonit_02" pos="0 0 0" axis="0 0 -1" range="-0.031 1.324"/>
           <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="lbleg_link_02"/>
-          <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lbleg_link_02"/>
+          <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lbleg_link_02"/>
           
           <body name="lbleg_link_03" pos="-0.196189 -0.099549 0.0685">
             <inertial pos="0.0529153 0.0732416 -0.00141539" quat="0.645459 0.288784 -0.645494 0.28866" mass="0.257883" diaginertia="0.00134484 0.00128038 6.7118e-05"/>
-            <joint name="lbleg_joint_03" pos="0 0 0" axis="0 0 -1"/>
+            <joint name="lbleg_joint_03" pos="0 0 0" axis="0 0 -1" range="-1.396 0.0"/>
             <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="lbleg_link_03"/>
-            <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lbleg_link_03"/>
+            <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="lbleg_link_03"/>
           </body>
         </body>
       </body>
       
       <body name="rbleg_link_01" pos="-0.239074 -0.125 0.0499808" quat="0.5 -0.5 -0.5 0.5">
         <inertial pos="-0.0066519 -0.000544372 0.0506325" quat="0.991372 -0.0387806 -0.124948 -0.00806901" mass="0.478093" diaginertia="0.000648563 0.000403583 0.000349347"/>
-        <joint name="rbleg_joint_01" pos="0 0 0" axis="0 0 -1"/>
+        <joint name="rbleg_joint_01" pos="0 0 0" axis="0 0 -1" range="-0.524 0.524"/>
         <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="rbleg_link_01"/>
-        <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rbleg_link_01"/>
+        <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rbleg_link_01"/>
         
         <body name="rbleg_link_02" pos="-0.019596 0 0.0609259" quat="0 0.707107 0 -0.707107">
           <inertial pos="-0.0495363 0.0243763 0.054579" quat="0.165716 0.687745 -0.169595 0.686136" mass="0.781685" diaginertia="0.00365485 0.00332304 0.000381163"/>
-          <joint name="rbleg_joint_02" pos="0 0 0" axis="0 0 -1"/>
+          <joint name="rbleg_joint_02" pos="0 0 0" axis="0 0 -1" range="-1.324 0.031"/>
           <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="rbleg_link_02"/>
-          <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rbleg_link_02"/>
+          <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rbleg_link_02"/>
           
           <body name="rbleg_link_03" pos="-0.196189 0.099549 0.067604">
             <inertial pos="0.0529153 -0.0732416 -0.00141539" quat="0.288784 0.645458 -0.28866 0.645494" mass="0.257883" diaginertia="0.00134484 0.00128037 6.71182e-05"/>
-            <joint name="rbleg_joint_03" pos="0 0 0" axis="0 0 -1"/>
+            <joint name="rbleg_joint_03" pos="0 0 0" axis="0 0 -1" range="0.0 1.396"/>
             <geom type="mesh" class="visual" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="rbleg_link_03"/>
-            <geom type="mesh" class="all_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rbleg_link_03"/>
+            <geom type="mesh" class="ground_collision" rgba="0.752941 0.752941 0.752941 1" mesh="rbleg_link_03"/>
           </body>
         </body>
       </body>
