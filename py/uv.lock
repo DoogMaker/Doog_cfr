@@ -441,12 +441,14 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "mujoco" },
+    { name = "numpy" },
     { name = "pin" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "mujoco", specifier = ">=4.0.1" },
+    { name = "numpy", specifier = ">=2.5.5" },
     { name = "pin", specifier = ">=4.1.0" },
 ]
 
