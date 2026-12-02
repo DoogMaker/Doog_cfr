@@ -36,3 +36,5 @@ rustc-ice-*.txt
 #/target
 
 /.vscode
+__pycache__/
+*.py[cod]
