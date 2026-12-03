@@ -11,13 +11,14 @@ def mjcf_model_init(model_path: str):
 def ik_allfoot(model, data, tar_frame_state, q_init=None, verbose=False):
     """对所有脚做 position-only 逆运动学求解。
 
-    从零位配置出发，迭代求解使四只脚到达目标位置的 12 维关节角（弧度）。
+    从q_init位配置出发，迭代求解使四只脚到达目标位置的 12 维关节角（弧度）。
 
     Args:
         model: Pinocchio 模型。
         data: Pinocchio data。
         tar_frame_state: 目标位置 [[x1, y1, z1], [x2, y2, z2], [x3, y3, z3], [x4, y4, z4]]
             （世界系，单位 m）。
+        q_init: 
         verbose: 是否打印收敛状态，默认 False。
 
     Returns:
@@ -143,7 +144,6 @@ def straight_path(
     trajectory[-1] = target
     return trajectory
 
-
 def translate_q(q_mj: np.ndarray) -> np.ndarray:
     q_mj = np.asarray(q_mj).flatten()
     return np.concatenate([
@@ -165,51 +165,193 @@ if __name__ == "__main__":
 
     scene_path: str = "/home/scpv57/work/Doog_cfr/robot/DOOG-1.SLDASM/scene.xml"
     robot_path: str = "/home/scpv57/work/Doog_cfr/robot/DOOG-1.SLDASM/output.xml"
-
     model, data = mjcf_model_init("/home/scpv57/work/Doog_cfr/robot/DOOG-1.SLDASM/output.xml")
-
-    target_status: np.ndarray = np.array([
-        [ 2.35050932e-01,  2.13643812e-01,  6.31983119e-03 - 0.05],
-        [ 2.33214587e-01, -2.13996315e-01, -4.30613851e-05 - 0.05],
-        [-3.67849595e-01,  2.13318636e-01, -7.01469738e-05 - 0.05],
-        [-3.67897632e-01, -2.13053824e-01, -5.19711446e-05 - 0.05],
-    ])
-
     viewthreading = viewer_threading("viewer1", robot_path, scene_path)
     viewthreading.start()
-    time.sleep(5)
+    time.sleep(2)
 
-    try:
-        q_pin = translate_q(viewthreading.q_mj)
-        pos = get_now_status(model, data, q_pin)
+    def change_center(
+            viewthreading, 
+            s: int, 
+            val: float, 
+            model, data, 
+            steps: int = 300, 
+            dt: float = 0.02) -> None:
+        """
+            s: 0-x, 1-y, 2-z
+            val: 目标值
+            steps: 步数
+            dt: 步长
+        """
+        q_pin = translate_q(viewthreading.q_mj)             # q_pin: 当前姿态+关节角度 pin格式
+        q_seed = q_pin.copy()                               # 更新当前关节角度
+        q_base = q_pin[s]
+        dz = val / steps
+        for i in range(steps):
+            q_seed[s] = q_base + dz*i
 
-        dt = 0.02
-        time_rads = straight_path(
-            pos,
-            target_status,
-            max_vel=0.05,
-            max_acc=0.10,
-            dt=dt,
-        )
-
-        for i in range(time_rads.shape[0]):
-            q_now = translate_q(viewthreading.q_mj)
-            q_now[-12:] = q_pin[-12:]
-
-            q_pin, err = ik_allfoot(
-                model,
-                data,
-                time_rads[i],
-                q_init=q_now
+            target_status = get_now_status(model, data, q_pin)  # 脚保持在当前世界位置
+            q_cmd, _err = ik_allfoot(                            # 计算下一步的关节角度
+                model, data, target_status, q_seed
             )
 
             viewthreading.get_rads_queue.put(
-                q_pin[-12:].reshape(4, 3)
+                q_cmd[-12:].reshape(4, 3)
+                )
+            time.sleep(dt)
+        print("Finished Stand Up........")
+        print(viewthreading.center)
+
+    def change_rotation(
+            viewthreading,
+            s: int,
+            val: float,
+            model, data,
+            steps: int = 300,
+            dt: float = 0.02) -> None:
+        """
+            s: 0=x, 1=y, 2=z（世界坐标系旋转轴）
+            val: 旋转角度，单位度
+            steps: 步数
+            dt: 步长
+        """
+        if s not in (0, 1, 2):
+            raise ValueError("s 必须是 0、1 或 2，分别表示 x、y、z 轴")
+        if steps <= 0:
+            raise ValueError("steps 必须大于 0")
+
+        q_start = translate_q(viewthreading.q_mj)
+        foot_target = get_now_status(model, data, q_start)
+        q_start_rot = q_start[3:7].copy()
+        angle = np.deg2rad(val)
+
+        def multiply_quaternions_xyzw(q1: np.ndarray, q2: np.ndarray) -> np.ndarray:
+            x1, y1, z1, w1 = q1
+            x2, y2, z2, w2 = q2
+            return np.array([
+                w1*x2 + x1*w2 + y1*z2 - z1*y2,
+                w1*y2 - x1*z2 + y1*w2 + z1*x2,
+                w1*z2 + x1*y2 - y1*x2 + z1*w2,
+                w1*w2 - x1*x2 - y1*y2 - z1*z2,
+            ])
+
+        for i in range(steps + 1):
+            alpha = i / steps
+            half_angle = angle * alpha / 2.0
+            delta_q = np.zeros(4)
+            delta_q[s] = np.sin(half_angle)
+            delta_q[3] = np.cos(half_angle)
+
+            q_seed = q_start.copy()
+            q_seed[3:7] = multiply_quaternions_xyzw(delta_q, q_start_rot)
+            q_seed[3:7] /= np.linalg.norm(q_seed[3:7])
+
+            q_cmd, _err = ik_allfoot(
+                model, data, foot_target, q_init=q_seed
+            )
+            viewthreading.get_rads_queue.put(
+                q_cmd[-12:].reshape(4, 3)
             )
             time.sleep(dt)
 
-        while 1:
-            time.sleep(1)
+        print("Finished Rotation........")
+        print(viewthreading.center)
+
+    def change_foot_state(
+            viewthreading, 
+            foot: int, 
+            s: int,
+            val: float, 
+            model, data, 
+            steps: int = 300, 
+            dt: float = 0.02) -> None:
+        """
+            foot: 0=LF, 1=RF, 2=LB, 3=RB
+            s: x=0, y=1, z=2
+        """
+        q_pin = translate_q(viewthreading.q_mj)                 # q_pin: 当前姿态+关节角度 pin格式
+        q_seed = q_pin.copy()
+        pos = get_now_status(model, data, q_pin)            # pos: 四足的坐标(世界坐标系)
+        target_pos = pos.copy()
+        target_pos[foot, s] += val 
+        base_pos = pos
+        for i in range(steps):
+            mid_status = (target_pos - pos)/steps*(i+1) + base_pos
+            q_cmd, err = ik_allfoot(model, data, mid_status, q_seed)
+
+            viewthreading.get_rads_queue.put(
+                q_cmd[-12:].reshape(4, 3)
+            )
+            time.sleep(dt)
+
+        print("Up LF Foot")
+        print(viewthreading.center)
+
+    
+    try:
+        dt = 0.02
+        steps1 = 500
+        steps2 = 250
+
+        change_center(viewthreading, 2, 0.3, model, data, steps1, dt)
+        change_center(viewthreading, 0, -44.78/1000, model, data, steps1, dt)
+        # 抬左前腿
+        change_rotation(viewthreading, 1, -12, model, data, steps2, dt)
+        change_rotation(viewthreading, 0, 12, model, data, steps2, dt)
+        change_foot_state(viewthreading, 0, 2, 0.1, model, data, steps1, dt)
+        # 左前腿往前移
+        change_foot_state(viewthreading, 0, 0, 0.1, model, data, steps1, dt)
+        # 左前腿往下移
+        change_foot_state(viewthreading, 0, 2, -0.1, model, data, steps1, dt)
+
+        # 躯干回正
+        change_rotation(viewthreading, 1, 12, model, data, steps2, dt)
+        change_rotation(viewthreading, 0, -12, model, data, steps2, dt)
+
+        # 抬右后腿
+        change_rotation(viewthreading, 1, 12, model, data, steps2, dt)
+        change_rotation(viewthreading, 0, -12, model, data, steps2, dt)
+        change_foot_state(viewthreading, 3, 2, 0.1, model, data, steps1, dt)
+        # 右前腿往前移
+        change_foot_state(viewthreading, 3, 0, 0.1, model, data, steps1, dt)
+        # 右前腿往下移
+        change_foot_state(viewthreading, 3, 2, -0.1, model, data, steps1, dt)
+
+        # 躯干回正
+        change_rotation(viewthreading, 1, -12, model, data, steps2, dt)
+        change_rotation(viewthreading, 0, 12, model, data, steps2, dt)
+
+        # 重心前移
+        change_center(viewthreading, 0, 0.1, model, data, steps1, dt)
+
+        # 抬右前腿
+        change_rotation(viewthreading, 1, -12, model, data, steps2, dt)
+        change_rotation(viewthreading, 0, -12, model, data, steps2, dt)
+        change_foot_state(viewthreading, 1, 2, 0.1, model, data, steps1, dt)
+        # 右前腿往前移
+        change_foot_state(viewthreading, 1, 0, 0.05, model, data, steps1, dt)
+        # 右前腿往下移
+        change_foot_state(viewthreading, 1, 2, -0.1, model, data, steps1, dt)
+
+        # 躯干回正
+        change_rotation(viewthreading, 1, 12, model, data, steps2, dt)
+        change_rotation(viewthreading, 0, 12, model, data, steps2, dt)
+
+        # 抬左后腿
+        change_rotation(viewthreading, 1, 12, model, data, steps2, dt)
+        change_rotation(viewthreading, 0, 12, model, data, steps2, dt)
+        change_foot_state(viewthreading, 2, 2, 0.1, model, data, steps1, dt)
+        # 左后腿往前移
+        change_foot_state(viewthreading, 2, 0, 0.1, model, data, steps1, dt)
+        # # 左后腿往下移
+        change_foot_state(viewthreading, 2, 2, -0.1, model, data, steps1, dt)
+
+        # 躯干回正
+        change_rotation(viewthreading, 1, -12, model, data, steps2, dt)
+        change_rotation(viewthreading, 0, -12, model, data, steps2, dt)
+
+
+        time.sleep(5)
 
 
     except Exception as e:

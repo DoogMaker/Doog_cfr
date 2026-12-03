@@ -27,6 +27,7 @@ class viewer_threading(threading.Thread):
         self.robot_path = robot_path
         self.scene_path = scene_path
         self.foot_frame = np.zeros((4, 3))
+        self.center: np.ndarray = np.zeros(3)
 
     def run(self):
         print("Starting Viewing")
@@ -65,6 +66,9 @@ class viewer_threading(threading.Thread):
                 0.0, 0.0, 0.0
             ]
             now_rads: np.ndarray = np.zeros((4, 3))
+            root_body_id = mujoco.mj_name2id(
+                model, mujoco.mjtObj.mjOBJ_BODY, "doogtrunk_bash"
+            )
 
             while self.run_flag:
                 while True:
@@ -82,6 +86,7 @@ class viewer_threading(threading.Thread):
 
                 self.q_mj = data.qpos.copy()
                 self.foot_frame = self._get_foot_frame(model, data)
+                self.center = data.subtree_com[root_body_id].copy()
 
         except Exception as e:
             print(f"Viewer Exception: {e}")
