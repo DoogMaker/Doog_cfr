@@ -3,8 +3,9 @@ import numpy as np
 import time
 from numpy.linalg import norm
 from numpy.linalg import solve
+from numpy.typing import NDArray
 
-def mjcf_model_init(model_path: str):
+def mjcf_model_init(model_path: str) -> tuple[pin.Model, pin.Data]:
     """
     Init mjcf model and data
     Input:
@@ -18,10 +19,10 @@ def mjcf_model_init(model_path: str):
     return model, data
 
 def ik_position(
-    model,
-    data,
+    model: pin.Model,
+    data: pin.Data,
     tar_frame_state: np.ndarray,
-    q_pin=None):
+    q_pin: np.ndarray | None =None) -> tuple[np.ndarray, np.ndarray]:
     """
     IK solver
     Input:
@@ -51,13 +52,15 @@ def ik_position(
     while True:
         pin.forwardKinematics(model, data, rads)
         pin.updateFramePlacements(model, data)
-        errs, Js = [], []
+        errs: list[NDArray[np.float64]] = []
+        Js: list[NDArray[np.float64]] = []
         for FRAME_ID, oMdes in zip(FRAME_IDs, oMdes_list):
             iMd = data.oMf[FRAME_ID].actInv(oMdes)
-            J = pin.computeFrameJacobian(model, data, rads, FRAME_ID)
-            J = -np.dot(pin.Jlog6(iMd.inverse()), J)
-            J = J[:3, 6:]
-            Js.append(J)
+            j = pin.computeFrameJacobian(model, data, rads, FRAME_ID)
+            j = -np.dot(pin.Jlog6(iMd.inverse()), j)
+            j = j[:3, 6:]
+            
+            Js.append(j)
             errs.append(iMd.translation)
 
         err = np.concatenate(errs)
@@ -66,8 +69,8 @@ def ik_position(
         if i >= IT_MAX:
             break
 
-        J = np.vstack(Js)
-        v = -J.T@ solve(J.dot(J.T) + damp * np.eye(12), err)
+        j = np.vstack(Js)
+        v: NDArray[np.float64] = -j.T@ solve(j.dot(j.T) + damp * np.eye(12), err) # type: ignore
         dq = np.zeros(model.nv)
         dq[6:] = v*DT
         rads = pin.integrate(model, rads, dq)
@@ -91,8 +94,8 @@ def translate_q(q_mj: np.ndarray) -> np.ndarray:
     ])
 
 def get_now_status(
-    model,
-    data,
+    model: pin.Model,
+    data: pin.Data,
     q_pin: np.ndarray) -> np.ndarray:
     """
     Forward kinematics give the end-effector position
@@ -123,8 +126,8 @@ def multiply_quaternions_xyzw(
     ])
 
 def change_status(
-    model,
-    data,
+    model: pin.Model,
+    data: pin.Data,
     q_now: np.ndarray,
     q_stable: np.ndarray | None,
     foot_id: int,
@@ -179,8 +182,8 @@ def change_status(
     pass  # 添加角度发送给bus的功能
 
 def move_center(
-    model,
-    data,
+    model: pin.Model,
+    data: pin.Data,
     q_now: np.ndarray,
     q_stable: np.ndarray | None,
     axis: int,
@@ -217,8 +220,8 @@ def move_center(
         time.sleep(dt)
 
 def roation_center(
-    model,
-    data,
+    model: pin.Model,
+    data: pin.Data,
     q_now: np.ndarray,
     q_target: np.ndarray | None,
     axis: int,
