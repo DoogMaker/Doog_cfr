@@ -379,7 +379,6 @@ if __name__ == "__main__":
         viewthreading.run_flag = False
         viewthreading.join()
 
-
     except Exception as e:
         print(f"Main Exception: {e}")
 
