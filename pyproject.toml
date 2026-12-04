@@ -8,10 +8,12 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "mujoco>=4.0.1",
     "numpy>=2.5.5",
     "pin>=4.1.0",
 ]
+
+[dependency-groups]
+show = ["mujoco>=4.0.1"]
 
 [project.scripts]
 py = "py:main"
