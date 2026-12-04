@@ -160,7 +160,7 @@ def get_now_status(model, data, q_pin: np.ndarray) -> np.ndarray:
     return np.array([data.oMf[model.getFrameId(n)].translation for n in foot_names])
 
 if __name__ == "__main__":
-    from py.mujoco_main_view import viewer_threading
+    from doog_cfr.mujoco_main_view import viewer_threading
     import time
 
     scene_path: str = "/home/scpv57/work/Doog_cfr/robot/DOOG-1.SLDASM/scene.xml"
