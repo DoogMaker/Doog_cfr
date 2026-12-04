@@ -38,3 +38,4 @@ rustc-ice-*.txt
 /.vscode
 __pycache__/
 *.py[cod]
+build/

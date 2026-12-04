@@ -20,7 +20,7 @@
 
       <default class="chosen_actuator">
         <geom contype="0" conaffinity="0"/>
-        <position kp="100" kv="2.0" forcerange="-15 15" ctrlrange="-10.0 10.0"/>
+        <position kp="500" kv="2.0" forcerange="-100 100" ctrlrange="-10.0 10.0"/>
       </default>
     </default>
   </default>

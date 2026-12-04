@@ -289,11 +289,11 @@ if __name__ == "__main__":
 
     
     try:
-        dt = 0.02
-        steps1 = 500
-        steps2 = 250
+        dt = 0.04
+        steps1 = 250
+        steps2 = 125
 
-        change_center(viewthreading, 2, 0.3, model, data, steps1, dt)
+        change_center(viewthreading, 2, 0.2, model, data, steps1, dt)
         change_center(viewthreading, 0, -44.78/1000, model, data, steps1, dt)
         # 抬左前腿
         change_rotation(viewthreading, 1, -12, model, data, steps2, dt)
