@@ -1,9 +1,10 @@
-import pinocchio as pin
-import numpy as np
 import time
-from numpy.linalg import norm
-from numpy.linalg import solve
+
+import numpy as np
+import pinocchio as pin
+from numpy.linalg import norm, solve
 from numpy.typing import NDArray
+
 
 def mjcf_model_init(model_path: str) -> tuple[pin.Model, pin.Data]:
     """
@@ -19,10 +20,10 @@ def mjcf_model_init(model_path: str) -> tuple[pin.Model, pin.Data]:
     return model, data
 
 def ik_position(
-    model: pin.Model,
-    data: pin.Data,
-    tar_frame_state: np.ndarray,
-    q_pin: np.ndarray | None =None) -> tuple[np.ndarray, np.ndarray]:
+        model: pin.Model,
+        data: pin.Data,
+        tar_frame_state: np.ndarray,
+        q_pin: np.ndarray | None =None) -> tuple[np.ndarray, np.ndarray]:
     """
     IK solver
     Input:
@@ -59,7 +60,7 @@ def ik_position(
             j = pin.computeFrameJacobian(model, data, rads, FRAME_ID)
             j = -np.dot(pin.Jlog6(iMd.inverse()), j)
             j = j[:3, 6:]
-            
+
             Js.append(j)
             errs.append(iMd.translation)
 
@@ -89,14 +90,14 @@ def translate_q(q_mj: np.ndarray) -> np.ndarray:
     return np.concatenate([
         q_mj[0:3],
         q_mj[4:7],
-        q_mj[3:4],    
+        q_mj[3:4],
         q_mj[7:],
     ])
 
 def get_now_status(
-    model: pin.Model,
-    data: pin.Data,
-    q_pin: np.ndarray) -> np.ndarray:
+        model: pin.Model,
+        data: pin.Data,
+        q_pin: np.ndarray) -> np.ndarray:
     """
     Forward kinematics give the end-effector position
     Input:
@@ -126,15 +127,15 @@ def multiply_quaternions_xyzw(
     ])
 
 def change_status(
-    model: pin.Model,
-    data: pin.Data,
-    q_now: np.ndarray,
-    q_stable: np.ndarray | None,
-    foot_id: int,
-    axis: int,
-    distance: float,
-    steps: int=100,
-    run_time: float=5.0) -> None:
+        model: pin.Model,
+        data: pin.Data,
+        q_now: np.ndarray,
+        q_stable: np.ndarray | None,
+        foot_id: int,
+        axis: int,
+        distance: float,
+        steps: int=100,
+        run_time: float=5.0) -> None:
     """
     Change foot's position and body position
     Input:
@@ -145,7 +146,7 @@ def change_status(
         axis: int 0-2
             [X: 0 Y: 1 Z: 2]
         foot_id: int, 0-3
-            [LF: 0 RF: 1 
+            [LF: 0 RF: 1
             LB: 2 RB: 3]
         distance: float, distance to move(meter)
         steps: int, steps to move
@@ -182,14 +183,14 @@ def change_status(
     pass  # 添加角度发送给bus的功能
 
 def move_center(
-    model: pin.Model,
-    data: pin.Data,
-    q_now: np.ndarray,
-    q_stable: np.ndarray | None,
-    axis: int,
-    distance: float,
-    steps: int=100,
-    run_time: float=5.0) -> None:
+        model: pin.Model,
+        data: pin.Data,
+        q_now: np.ndarray,
+        q_stable: np.ndarray | None,
+        axis: int,
+        distance: float,
+        steps: int=100,
+        run_time: float=5.0) -> None:
     """
     model: pinocchio model
     data: pinocchio data
@@ -208,26 +209,26 @@ def move_center(
     else:
         q_target = q_stable.copy()
         # 目标q初始化
-    
+
     foot_pos = get_now_status(model, data, q_real).flatten()
 
     q_target[axis] += distance
     for i in range(steps):
         q_seed = (q_target - q_real)/steps*(i+1) + q_real
         q_cmd, _ = ik_position(model, data, foot_pos, q_seed)
-        
+
         # 添加发送角度功能
         time.sleep(dt)
 
 def roation_center(
-    model: pin.Model,
-    data: pin.Data,
-    q_now: np.ndarray,
-    q_target: np.ndarray | None,
-    axis: int,
-    degree: float,
-    steps: int=100, 
-    run_time: float=5.0) -> None:
+        model: pin.Model,
+        data: pin.Data,
+        q_now: np.ndarray,
+        q_target: np.ndarray | None,
+        axis: int,
+        degree: float,
+        steps: int=100,
+        run_time: float=5.0) -> None:
     """
     model: pinocchio model
     data: pinocchio data
@@ -264,4 +265,3 @@ def roation_center(
         q_cmd, _ = ik_position(model, data, foot_pos, q_seed)
         # 发送角度
         time.sleep(dt)
-

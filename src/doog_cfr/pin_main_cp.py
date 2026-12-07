@@ -1,7 +1,7 @@
-import pinocchio as pin
 import numpy as np
-from numpy.linalg import norm
-from numpy.linalg import solve
+import pinocchio as pin
+from numpy.linalg import norm, solve
+
 
 def mjcf_model_init(model_path: str):
     model = pin.buildModelFromMJCF(model_path)
@@ -18,7 +18,7 @@ def ik_allfoot(model, data, tar_frame_state, q_init=None, verbose=False):
         data: Pinocchio data。
         tar_frame_state: 目标位置 [[x1, y1, z1], [x2, y2, z2], [x3, y3, z3], [x4, y4, z4]]
             （世界系，单位 m）。
-        q_init: 
+        q_init:
         verbose: 是否打印收敛状态，默认 False。
 
     Returns:
@@ -149,7 +149,7 @@ def translate_q(q_mj: np.ndarray) -> np.ndarray:
     return np.concatenate([
         q_mj[0:3],
         q_mj[4:7],
-        q_mj[3:4],    
+        q_mj[3:4],
         q_mj[7:],
     ])
 
@@ -160,8 +160,9 @@ def get_now_status(model, data, q_pin: np.ndarray) -> np.ndarray:
     return np.array([data.oMf[model.getFrameId(n)].translation for n in foot_names])
 
 if __name__ == "__main__":
-    from doog_cfr.mujoco_main_view import viewer_threading
     import time
+
+    from doog_cfr.mujoco_main_view import viewer_threading
 
     scene_path: str = "/home/scpv57/work/Doog_cfr/robot/DOOG-1.SLDASM/scene.xml"
     robot_path: str = "/home/scpv57/work/Doog_cfr/robot/DOOG-1.SLDASM/output.xml"
@@ -171,11 +172,11 @@ if __name__ == "__main__":
     time.sleep(2)
 
     def change_center(
-            viewthreading, 
-            s: int, 
-            val: float, 
+            viewthreading,
+            s: int,
+            val: float,
             model, data,
-            steps: int = 300, 
+            steps: int = 300,
             dt: float = 0.02,
             q_target: np.ndarray | None = None) -> None:
         """
@@ -188,8 +189,8 @@ if __name__ == "__main__":
             q_pin = translate_q(viewthreading.q_mj)             # q_pin: 当前姿态+关节角度 pin格式
             q_seed = q_pin.copy()                               # 更新当前关节角度
             q_base = q_pin[s]
-            dz = val / steps
             for i in range(steps):
+                dz = val / steps
                 q_seed[s] = q_base + dz*i
 
                 target_status = get_now_status(model, data, q_pin)  # 脚保持在当前世界位置
@@ -205,8 +206,9 @@ if __name__ == "__main__":
             q_pin = translate_q(viewthreading.q_mj)             # q_pin: 当前姿态+关节角度 pin格式
             q_seed = q_pin.copy()                               # 更新当前关节角度
             q_base = q_pin.copy()
-            dz: np.ndarray = (q_target - q_seed)/steps
+            dz = (q_target - q_seed)/steps
             for i in range(steps):
+                target_status = get_now_status(model, data, q_pin)
                 q_seed = q_base + dz*i
                 q_cmd, _err = ik_allfoot(                            # 计算下一步的关节角度
                     model, data, target_status, q_seed
@@ -274,12 +276,12 @@ if __name__ == "__main__":
         print(viewthreading.center)
 
     def change_foot_state(
-            viewthreading, 
-            foot: int, 
+            viewthreading,
+            foot: int,
             s: int,
-            val: float, 
-            model, data, 
-            steps: int = 300, 
+            val: float,
+            model, data,
+            steps: int = 300,
             dt: float = 0.02,
             q_zero: np.ndarray | None = None) -> None:
         """
@@ -291,11 +293,11 @@ if __name__ == "__main__":
             q_seed = q_pin.copy()
             pos = get_now_status(model, data, q_pin)            # pos: 四足的坐标(世界坐标系)
             target_pos = pos.copy()
-            target_pos[foot, s] += val 
+            target_pos[foot, s] += val
             base_pos = pos
             for i in range(steps):
                 mid_status = (target_pos - pos)/steps*(i+1) + base_pos
-                q_cmd, err = ik_allfoot(model, data, mid_status, q_seed)
+                q_cmd, _err = ik_allfoot(model, data, mid_status, q_seed)
 
                 viewthreading.get_rads_queue.put(
                     q_cmd[-12:].reshape(4, 3)
@@ -309,27 +311,29 @@ if __name__ == "__main__":
             q_now = translate_q(viewthreading.q_mj.copy())
             pos = get_now_status(model, data, q_now.copy())
             target_pos = pos_0.copy()
-            target_pos[foot, s] += val 
+            target_pos[foot, s] += val
             base_pos = pos.copy()
             for i in range(steps):
                 mid_status = (target_pos - pos)/steps*(i+1) + base_pos
                 q_seed[:7] = (q_pin[:7] - q_now[:7])/steps*(i+1) + q_now[:7]
-                q_cmd, err = ik_allfoot(model, data, mid_status, q_seed)
+                q_cmd, _err = ik_allfoot(model, data, mid_status, q_seed)
 
                 viewthreading.get_rads_queue.put(
                     q_cmd[-12:].reshape(4, 3)
                 )
                 time.sleep(dt)
         print(viewthreading.center)
-    
+
     try:
         dt = 0.04
         steps1 = 250
         steps2 = 125
-
+        q_pin_zero = translate_q(viewthreading.q_mj.copy())
+        print(q_pin_zero)
         change_center(viewthreading, 2, 0.2, model, data, steps1, dt)
         change_center(viewthreading, 0, -44.78/1000, model, data, steps1, dt)
         q_pin_zero = translate_q(viewthreading.q_mj.copy())
+        print(q_pin_zero)
 
         # 抬左前腿
         change_center(viewthreading, 0, -0.05, model, data, steps1, dt)
@@ -341,48 +345,47 @@ if __name__ == "__main__":
         change_foot_state(viewthreading, 0, 0, 0.1, model, data, steps1, dt, q_zero=q_pin_zero)
         q_pin_zero = translate_q(viewthreading.q_mj.copy())
 
-        # 抬右后腿
-        change_center(viewthreading, 0, 0.05, model, data, steps1, dt)
-        change_center(viewthreading, 1, 0.05, model, data, steps1, dt)
-        change_foot_state(viewthreading, 3, 2, 0.1, model, data, steps1, dt)
-        # 右后腿往前移
-        change_foot_state(viewthreading, 3, 0, 0.1, model, data, steps1, dt)
-        # 右后腿往下移
-        change_foot_state(viewthreading, 3, 0, 0.1, model, data, steps1, dt, q_zero=q_pin_zero)
-        q_pin_zero = translate_q(viewthreading.q_mj.copy())
-
-        # 重心前移
-        change_center(viewthreading, 0, 0.1, model, data, steps1, dt)
-
-        # 抬右前腿
-        change_center(viewthreading, 1, 0.05, model, data, steps1, dt)
-        change_center(viewthreading, 0, -0.05, model, data, steps1, dt)
-        change_foot_state(viewthreading, 1, 2, 0.1, model, data, steps1, dt)
-        # 右前腿往前移
-        change_foot_state(viewthreading, 1, 0, 0.1, model, data, steps1, dt)
-        # 右前腿往下移
-        change_foot_state(viewthreading, 1, 0, 0.1, model, data, steps1, dt, q_zero=q_pin_zero)
-        q_pin_zero = translate_q(viewthreading.q_mj.copy())
-
-        # 抬左后腿
-        change_center(viewthreading, 1, -0.05, model, data, steps1, dt)
-        change_center(viewthreading, 0, 0.05, model, data, steps1, dt)
-        change_foot_state(viewthreading, 2, 2, 0.1, model, data, steps1, dt)
-        # 左后腿往前移
-        change_foot_state(viewthreading, 2, 0, 0.1, model, data, steps1, dt)
-        # 左后腿往下移
-        change_foot_state(viewthreading, 2, 0, 0.1, model, data, steps1, dt, q_zero=q_pin_zero)
-        q_pin_zero = translate_q(viewthreading.q_mj.copy())
+#         # 抬右后腿
+#         change_center(viewthreading, 0, 0.05, model, data, steps1, dt)
+#         change_center(viewthreading, 1, 0.05, model, data, steps1, dt)
+#         change_foot_state(viewthreading, 3, 2, 0.1, model, data, steps1, dt)
+#         # 右后腿往前移
+#         change_foot_state(viewthreading, 3, 0, 0.1, model, data, steps1, dt)
+#         # 右后腿往下移
+#         change_foot_state(viewthreading, 3, 0, 0.1, model, data, steps1, dt, q_zero=q_pin_zero)
+#         q_pin_zero = translate_q(viewthreading.q_mj.copy())
+#
+#         # 重心前移
+#         change_center(viewthreading, 0, 0.1, model, data, steps1, dt)
+#
+#         # 抬右前腿
+#         change_center(viewthreading, 1, 0.05, model, data, steps1, dt)
+#         change_center(viewthreading, 0, -0.05, model, data, steps1, dt)
+#         change_foot_state(viewthreading, 1, 2, 0.1, model, data, steps1, dt)
+#         # 右前腿往前移
+#         change_foot_state(viewthreading, 1, 0, 0.1, model, data, steps1, dt)
+#         # 右前腿往下移
+#         change_foot_state(viewthreading, 1, 0, 0.1, model, data, steps1, dt, q_zero=q_pin_zero)
+#         q_pin_zero = translate_q(viewthreading.q_mj.copy())
+#
+#         # 抬左后腿
+#         change_center(viewthreading, 1, -0.05, model, data, steps1, dt)
+#         change_center(viewthreading, 0, 0.05, model, data, steps1, dt)
+#         change_foot_state(viewthreading, 2, 2, 0.1, model, data, steps1, dt)
+#         # 左后腿往前移
+#         change_foot_state(viewthreading, 2, 0, 0.1, model, data, steps1, dt)
+#         # 左后腿往下移
+#         change_foot_state(viewthreading, 2, 0, 0.1, model, data, steps1, dt, q_zero=q_pin_zero)
+#         q_pin_zero = translate_q(viewthreading.q_mj.copy())
 
 
         time.sleep(5)
         viewthreading.run_flag = False
         viewthreading.join()
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Main Exception: {e}")
 
     finally:
         viewthreading.run_flag = False
         viewthreading.join()
-
