@@ -39,3 +39,4 @@ rustc-ice-*.txt
 __pycache__/
 *.py[cod]
 build/
+.openidea/
