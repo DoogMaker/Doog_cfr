@@ -311,6 +311,18 @@ def roation_center(
         send_motors_rads(q_cmd[-12:].reshape(1,12), motors)  # pyright: ignore[reportPossiblyUnboundVariable]
         time.sleep(dt)
 
+def print_motor(
+    motor: dc.Motor,
+    code: dc.StatusReport | dc.FaultReport | dc.ParameterResponse | None) -> None:
+
+    if isinstance(code, dc.StatusReport):
+        print(f"ID: {motor.node_id} rad: {code.now_rad} current: {code.current} mode: {code.mode.name} speed: {code.speed} status: {code.status.name}")
+    elif isinstance(code, dc.FaultReport):
+        print(f"ID: {motor.node_id}\ncode: {code.fault_code.name if hasattr(code.fault_code, 'name') else code.fault_code}\nin_back_off: {code.in_backoff}\nvalid: {code.valid_status}\nmask: {code.mask.name}\nSTATUS1: {code.STATUS1.name}\nSTATUS2: {code.STATUS2.name}")
+    elif isinstance(code, dc.ParameterResponse):
+        print(f"ID: {motor.node_id}\nopcode: {code.opcode}\nerror: {code.error_code}\nparam: {code.param_id}\nvalue: {code.value}")
+    else:
+        print("msg not received.........")
 
 if __name__ == "__main__":
     import time
@@ -490,6 +502,9 @@ if __name__ == "__main__":
             motors=motors,
             steps=100,
             run_time=5.0)
+
+        for i in range(12):
+            print_motor(motors[i],motors[i].recv_status(timeout=1.0))
 
         print("关闭线程...")
         ka1.stop()
