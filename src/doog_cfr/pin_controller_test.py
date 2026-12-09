@@ -318,28 +318,32 @@ if __name__ == "__main__":
     bus1 = dc.can_init("can0")
     send1 = dc.Transmit_Threading(bus1)
     recv1 = dc.Receive_Threading(bus1)
-    ka1 = dc.KeepAlive(1, 6, send1)
     send1.my_start()
     recv1.my_start()
-    ka1.start()
 
     bus2 = dc.can_init("can1")
     send2 = dc.Transmit_Threading(bus2)
     recv2 = dc.Receive_Threading(bus2)
-    ka2 = dc.KeepAlive(7, 12, send2)
     send2.my_start()
     recv2.my_start()
-    ka2.start()
+    print("简单初始化成功")
 
     try:
         motors: list[dc.Motor] = []
         for i in range(1,7,1):
             motor = dc.Motor(send1.messages, recv1.msg_dict, recv1.fault_msg_dict, i, recv1.param_resp_dict)
             motors.append(motor)
+        ka1 = dc.KeepAlive(1, 6, send1)
+        ka1.start()
+
 
         for i in range(7,13,1):
             motor = dc.Motor(send2.messages, recv2.msg_dict, recv2.fault_msg_dict, i, recv2.param_resp_dict)
             motors.append(motor)
+        ka2 = dc.KeepAlive(7, 12, send2)
+        ka2.start()
+
+        print("挂载电机成功")
 
         q_lie_zero: np.ndarray = np.array([
          -4.81178051e-05, -1.21556107e-07,  3.27352870e-02,  6.79088465e-07,
@@ -359,6 +363,7 @@ if __name__ == "__main__":
 
         q_now: np.ndarray = q_lie_zero
         model, data= mjcf_model_init("/home/cat/Doog_cfr/robot/DOOG-1.SLDASM/output.xml")
+        print("初始化完全成功")
         # 初始化所有
 
         # 起身
@@ -372,8 +377,10 @@ if __name__ == "__main__":
            motors=motors,
            steps=100,
            run_time=5.0)
+        print("正在起身....")
 
         q_now = q_stend_zero.copy()
+        print("休眠5s")
         time.sleep(5)
 #
 #         # 调节重心后移
@@ -468,6 +475,7 @@ if __name__ == "__main__":
 #         q_now[-12:] = rads.reshape(1,12)
 
         # 趴下
+        print("正在趴下....")
         move_center(
             model=model,
             data=data,
@@ -478,6 +486,14 @@ if __name__ == "__main__":
             motors=motors,
             steps=100,
             run_time=5.0)
+
+        print("关闭线程...")
+        ka1.stop()
+        ka2.stop()
+        send1.my_stop()
+        send2.my_stop()
+        bus1.shutdown()
+        bus2.shutdown()
 
     except Exception as e:  # noqa: BLE001
         print(f"Main Expection: {e}")
