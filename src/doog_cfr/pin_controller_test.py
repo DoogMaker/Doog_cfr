@@ -18,8 +18,8 @@ def send_motors_rads(
     Return:
         None
     """
-    for i in range(rads.shape[1]):
-        motors[i].send_target_state_cmd(rads[1][i])
+    for i in range(rads.shape[0]):
+        motors[i].send_target_state_cmd(rads[0][i])
 
 
 def get_rads(motors: list[dc.Motor]) -> np.ndarray:
@@ -357,7 +357,7 @@ if __name__ == "__main__":
         ])
 
         q_now: np.ndarray = q_lie_zero
-        model, data= mjcf_model_init("/home/scpv57/work/Doog_cfr/robot/DOOG-1.SLDASM/output.xml")
+        model, data= mjcf_model_init("/home/cat/Doog_cfr/robot/DOOG-1.SLDASM/output.xml")
         # 初始化所有
 
         # 起身
@@ -415,7 +415,7 @@ if __name__ == "__main__":
 #            steps=100,
 #            run_time=2.5)
 #
-#         q_now[1] += -0.05
+#         q_now[0] += -0.05
 #
 #         # 抬腿
 #         rads = change_status(
