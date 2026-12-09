@@ -27,12 +27,6 @@ if __name__ == "__main__":
     recv1 = dc.Receive_Threading(bus1)
     send1.my_start()
     recv1.my_start()
-
-    bus2 = dc.can_init("can1")
-    send2 = dc.Transmit_Threading(bus2)
-    recv2 = dc.Receive_Threading(bus2)
-    send2.my_start()
-    recv2.my_start()
     print("简单初始化成功")
 
     try:
@@ -44,7 +38,7 @@ if __name__ == "__main__":
         ka1.start()
 
 
-        for i in range(1,4,1):
+        for i in range(3):
             motors[i].send_switch_mode_cmd(dc.SwitchMode.CLOSED_POSITION)
         time.sleep(0.5)
 
