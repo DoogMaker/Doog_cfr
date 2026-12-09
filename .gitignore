@@ -40,3 +40,4 @@ __pycache__/
 *.py[cod]
 build/
 .openidea/
+doog_can_example/

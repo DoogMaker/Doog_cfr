@@ -85,7 +85,6 @@ def straight_path(
     dt: float = 1 / 60,
 ) -> np.ndarray:
     """直线轨迹，使用梯形速度规划。
-
     Args:
         pos: 起点，形状 (4, 3) 或长度 12。
         target_status: 终点，形状 (4, 3) 或长度 12。

@@ -343,6 +343,10 @@ if __name__ == "__main__":
         ka2 = dc.KeepAlive(7, 12, send2)
         ka2.start()
 
+        for i in range(12):
+            motors[i].send_switch_mode_cmd(dc.SwitchMode.CLOSED_POSITION)
+        time.sleep(0.5)
+
         print("挂载电机成功")
 
         q_lie_zero: np.ndarray = np.array([
