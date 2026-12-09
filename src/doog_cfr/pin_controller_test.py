@@ -18,7 +18,7 @@ def send_motors_rads(
     Return:
         None
     """
-    for i in range(rads.shape[0]):
+    for i in range(rads.shape[1]):
         motors[i].send_target_state_cmd(rads[0][i])
 
 
@@ -332,11 +332,11 @@ if __name__ == "__main__":
 
     try:
         motors: list[dc.Motor] = []
-        for i in range(1,6,1):
+        for i in range(1,7,1):
             motor = dc.Motor(send1.messages, recv1.msg_dict, recv1.fault_msg_dict, i, recv1.param_resp_dict)
             motors.append(motor)
 
-        for i in range(7,12,1):
+        for i in range(7,13,1):
             motor = dc.Motor(send2.messages, recv2.msg_dict, recv2.fault_msg_dict, i, recv2.param_resp_dict)
             motors.append(motor)
 
