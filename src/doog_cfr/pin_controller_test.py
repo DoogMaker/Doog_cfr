@@ -32,7 +32,7 @@ def get_rads(motors: list[dc.Motor]) -> np.ndarray:
     """
     rads = np.zeros((1, len(motors)))
     for i in range(len(motors)):
-        rads[1][i] = motors[i].get_rad()
+        rads[0][i] = motors[i].get_rad()
     return rads
 
 def mjcf_model_init(model_path: str) -> tuple[pin.Model, pin.Data]:
@@ -373,97 +373,98 @@ if __name__ == "__main__":
            run_time=5.0)
 
         q_now = q_stend_zero.copy()
-
-        # 调节重心后移
-        move_center(
-           model=model,
-           data=data,
-           q_now=q_now,
-           q_stable=None,
-           axis=0,
-           distance=-44.78/1000,
-           motors=motors,
-           steps=100,
-           run_time=5.0)
-
-        q_now[0] += -44.78/1000
-
-        # 调节后移
-        move_center(
-           model=model,
-           data=data,
-           q_now=q_now,
-           q_stable=None,
-           axis=0,
-           distance=-0.05,
-           motors=motors,
-           steps=100,
-           run_time=2.5)
-
-        q_now[0] += -0.05
-
-        # 调节右移
-        move_center(
-           model=model,
-           data=data,
-           q_now=q_now,
-           q_stable=None,
-           axis=1,
-           distance=-0.05,
-           motors=motors,
-           steps=100,
-           run_time=2.5)
-
-        q_now[1] += -0.05
-
-        # 抬腿
-        rads = change_status(
-            model=model,
-            data=data,
-            q_now=q_now,
-            q_stable=None,
-            foot_id=0,
-            axis=2,
-            distance=0.1,
-            motors=motors,
-            steps=100,
-            run_time=5,
-        )
-
-        q_now[-12:] = rads.reshape(1,12)
-
-        # 前移
-        rads = change_status(
-            model=model,
-            data=data,
-            q_now=q_now,
-            q_stable=None,
-            foot_id=0,
-            axis=0,
-            distance=0.1,
-            motors=motors,
-            steps=100,
-            run_time=5,
-        )
-
-        q_now[-12:] = rads.reshape(1,12)
-
-
-        # 放下
-        change_status(
-            model=model,
-            data=data,
-            q_now=q_now,
-            q_stable=q_stend_zero,
-            foot_id=0,
-            axis=0,
-            distance=0.1,
-            motors=motors,
-            steps=100,
-            run_time=5,
-        )
-
-        q_now[-12:] = rads.reshape(1,12)
+        time.sleep(5)
+#
+#         # 调节重心后移
+#         move_center(
+#            model=model,
+#            data=data,
+#            q_now=q_now,
+#            q_stable=None,
+#            axis=0,
+#            distance=-44.78/1000,
+#            motors=motors,
+#            steps=100,
+#            run_time=5.0)
+#
+#         q_now[0] += -44.78/1000
+#
+#         # 调节后移
+#         move_center(
+#            model=model,
+#            data=data,
+#            q_now=q_now,
+#            q_stable=None,
+#            axis=0,
+#            distance=-0.05,
+#            motors=motors,
+#            steps=100,
+#            run_time=2.5)
+#
+#         q_now[0] += -0.05
+#
+#         # 调节右移
+#         move_center(
+#            model=model,
+#            data=data,
+#            q_now=q_now,
+#            q_stable=None,
+#            axis=1,
+#            distance=-0.05,
+#            motors=motors,
+#            steps=100,
+#            run_time=2.5)
+#
+#         q_now[1] += -0.05
+#
+#         # 抬腿
+#         rads = change_status(
+#             model=model,
+#             data=data,
+#             q_now=q_now,
+#             q_stable=None,
+#             foot_id=0,
+#             axis=2,
+#             distance=0.1,
+#             motors=motors,
+#             steps=100,
+#             run_time=5,
+#         )
+#
+#         q_now[-12:] = rads.reshape(1,12)
+#
+#         # 前移
+#         rads = change_status(
+#             model=model,
+#             data=data,
+#             q_now=q_now,
+#             q_stable=None,
+#             foot_id=0,
+#             axis=0,
+#             distance=0.1,
+#             motors=motors,
+#             steps=100,
+#             run_time=5,
+#         )
+#
+#         q_now[-12:] = rads.reshape(1,12)
+#
+#
+#         # 放下
+#         change_status(
+#             model=model,
+#             data=data,
+#             q_now=q_now,
+#             q_stable=q_stend_zero,
+#             foot_id=0,
+#             axis=0,
+#             distance=0.1,
+#             motors=motors,
+#             steps=100,
+#             run_time=5,
+#         )
+#
+#         q_now[-12:] = rads.reshape(1,12)
 
         # 趴下
         move_center(
