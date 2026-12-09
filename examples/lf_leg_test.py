@@ -57,7 +57,9 @@ if __name__ == "__main__":
         for i in range(3):
             motors[i].send_switch_mode_cmd(dc.SwitchMode.CLOSED_POSITION)
             time.sleep(0.1)
-        print("电机切换模式成功")
+        print("电机切换模式成功 请脱手")
+
+        time.sleep(5)
 
         for i in range(1,3):
             motors[i].send_target_state_cmd(0.4)
@@ -79,7 +81,6 @@ if __name__ == "__main__":
 
         print("关闭线程...")
         ka1.stop()
-        ka2.stop()
         send1.my_stop()
         send2.my_stop()
         bus1.shutdown()
@@ -90,7 +91,6 @@ if __name__ == "__main__":
 
     finally:
         ka1.stop()
-        ka2.stop()
         send1.my_stop()
         send2.my_stop()
         bus1.shutdown()
