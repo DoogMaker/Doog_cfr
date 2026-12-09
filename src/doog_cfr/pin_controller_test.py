@@ -20,6 +20,7 @@ def send_motors_rads(
     """
     for i in range(rads.shape[1]):
         motors[i].send_target_state_cmd(rads[0][i])
+        time.sleep(0.01)
 
 
 def get_rads(motors: list[dc.Motor]) -> np.ndarray:
