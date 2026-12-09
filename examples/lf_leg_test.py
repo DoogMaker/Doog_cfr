@@ -76,9 +76,7 @@ if __name__ == "__main__":
         print("关闭线程...")
         ka1.stop()
         send1.my_stop()
-        send2.my_stop()
         bus1.shutdown()
-        bus2.shutdown()
 
     except Exception as e:  # noqa: BLE001
         print(f"Main Expection: {e}")
@@ -86,6 +84,4 @@ if __name__ == "__main__":
     finally:
         ka1.stop()
         send1.my_stop()
-        send2.my_stop()
         bus1.shutdown()
-        bus2.shutdown()
