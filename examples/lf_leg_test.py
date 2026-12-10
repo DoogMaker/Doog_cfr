@@ -60,6 +60,11 @@ if __name__ == "__main__":
         print("伸长")
         time.sleep(5)
 
+        time.sleep(0.2)
+        for i in range(1,3):
+            print(f"{motors[i].get_rad()}")
+        time.sleep(0.2)
+
         for i in range(1,3):
             motors[i].send_target_state_cmd(0.0)
             time.sleep(0.1)
