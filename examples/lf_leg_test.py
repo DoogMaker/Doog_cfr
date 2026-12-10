@@ -48,6 +48,8 @@ if __name__ == "__main__":
         print("初始化完全成功")
         # 初始化所有
 
+        q_tar: list[float] = [8.02435679e-03, 1.09119811e+00, 8.74849925e-01,]
+
         for i in range(3):
             motors[i].send_switch_mode_cmd(dc.SwitchMode.CLOSED_POSITION)
             time.sleep(0.1)
@@ -55,7 +57,7 @@ if __name__ == "__main__":
         time.sleep(5)
 
         for i in range(1,3):
-            motors[i].send_target_state_cmd(0.8)
+            motors[i].send_target_state_cmd(q_tar[i])
             time.sleep(0.1)
         print("伸长")
         time.sleep(5)
