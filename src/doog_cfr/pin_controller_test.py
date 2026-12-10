@@ -397,7 +397,14 @@ if __name__ == "__main__":
 
         q_now = q_stend_zero.copy()
         print("休眠5s")
-        time.sleep(5)
+        time.sleep(1)
+
+        for i in range(12):
+            msg = motors[i].recv_status(timeout=1.0)
+            if msg is dc.FaultrCode:
+                print_motor(motors[i],motors[i].recv_status(timeout=1.0))
+            else:
+                print(f"id: {i+1} is none err")
 #
 #         # 调节重心后移
 #         move_center(
