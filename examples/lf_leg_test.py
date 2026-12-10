@@ -55,7 +55,7 @@ if __name__ == "__main__":
         time.sleep(5)
 
         for i in range(1,3):
-            motors[i].send_target_state_cmd(0.4)
+            motors[i].send_target_state_cmd(0.8)
             time.sleep(0.1)
         print("伸长")
         time.sleep(5)
