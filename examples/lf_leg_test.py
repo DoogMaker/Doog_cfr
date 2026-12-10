@@ -65,8 +65,10 @@ if __name__ == "__main__":
             time.sleep(0.1)
         print("收缩")
 
-        time.sleep(5)
-
+        time.sleep(2)
+        for i in range(1,3):
+            print(f"{motors[i].get_rad()}")
+        time.sleep(2)
         for i in range(1,3):
             fault_code = motors[i].recv_fault()
             if fault_code is not None:
