@@ -400,9 +400,9 @@ if __name__ == "__main__":
         time.sleep(1)
 
         for i in range(12):
-            msg = motors[i].recv_status(timeout=1.0)
+            msg = motors[i].recv_fault(timeout=0.5)
             if msg is dc.FaultrCode:
-                print_motor(motors[i],motors[i].recv_status(timeout=1.0))
+                print_motor(motors[i],msg)
             else:
                 print(f"id: {i+1} is none err")
 #
@@ -505,7 +505,7 @@ if __name__ == "__main__":
             q_now=q_now,
             q_stable=q_lie_zero,
             axis=2,
-            distance=-0.2,
+            distance=-0.0,
             motors=motors,
             steps=100,
             run_time=5.0)
