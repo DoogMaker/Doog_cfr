@@ -396,8 +396,8 @@ if __name__ == "__main__":
            run_time=5.0)
         print("正在起身....")
 
-        q_now[2] += 0.2
-
+        q_now = q_stend_zero
+        q_now[0] += 0.044
         # 起身2
         move_center(
             model=model,
