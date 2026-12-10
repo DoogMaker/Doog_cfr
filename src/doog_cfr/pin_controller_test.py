@@ -401,7 +401,7 @@ if __name__ == "__main__":
 
         for i in range(12):
             msg = motors[i].recv_fault(timeout=0.5)
-            if msg is dc.FaultrCode:
+            if msg is not None:
                 print_motor(motors[i],msg)
             else:
                 print(f"id: {i+1} is none err")
