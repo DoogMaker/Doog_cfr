@@ -52,18 +52,20 @@ if __name__ == "__main__":
             motors[i].send_switch_mode_cmd(dc.SwitchMode.CLOSED_POSITION)
             time.sleep(0.1)
         print("电机切换模式成功 请脱手")
-
         time.sleep(5)
 
         for i in range(1,3):
             motors[i].send_target_state_cmd(0.4)
             time.sleep(0.1)
         print("伸长")
+        time.sleep(5)
 
         for i in range(1,3):
             motors[i].send_target_state_cmd(0.0)
             time.sleep(0.1)
         print("收缩")
+
+        time.sleep(5)
 
         for i in range(1,3):
             fault_code = motors[i].recv_fault()
