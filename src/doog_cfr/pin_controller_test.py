@@ -122,8 +122,28 @@ def get_rads(motors: list[dc.Motor]) -> np.ndarray:
     """
     rads = np.zeros((1, len(motors)))
     for i in range(len(motors)):
-        rads[0][i] = motors[i].get_rad()
+        rad = motors[i].get_rad()
+        if rad is not None:
+            rads[0][i] = rad
     return rads
+
+def write_rad_and_current(motors: list[dc.Motor]) -> None:
+    """
+    """
+    rads = np.zeros((1, len(motors)))
+    currents = np.zeros((1, len(motors)))
+    for i, motor in motors:
+        result = motor.get_rad(timeout=0.1)
+        if result is not None:
+            rad, current = result
+            rads[0,i] = rad
+            currents[0, i] = current
+
+    with open("rads_and_currents.txt", "a") as f:
+        np.savetxt(f, np.vstack([rads, currents]), fmt="%.6f")
+
+
+
 
 def mjcf_model_init(model_path: str) -> tuple[pin.Model, pin.Data]:
     """
@@ -357,6 +377,7 @@ def move_center(
         if np.abs(q_cmd[-12:]).max() > 1.396:
             print(f"step {i}: joint 超限 {np.abs(q_cmd[-12:]).max():.3f}")
         send_motors_rads(q_cmd[-12:].reshape(1,12), motors)
+        write_rad_and_current(motors)
         if i%10 == 0:
             for motor in motors:
                 fault_check(motor)
