@@ -493,27 +493,12 @@ if __name__ == "__main__":
            model=model,
            data=data,
            q_now=q_lie_zero,
-           q_stable=None,
+           q_stable=q_stend_zero,
            axis=2,
            distance=0.15,
            motors=motors,
            steps=50,
            run_time=5.0)
-        print("正在起身....")
-
-        q_now = q_stend_zero.copy()
-        q_now[0] += 0.044
-        # 起身2
-        move_center(
-            model=model,
-            data=data,
-            q_now=q_now,
-            q_stable=q_stend_zero,
-            axis=0,
-            distance=0.0,
-            motors=motors,
-            steps=50,
-            run_time=5.0)
         print("正在起身....")
 
         q_now = q_stend_zero.copy()
