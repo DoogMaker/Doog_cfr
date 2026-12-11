@@ -361,7 +361,7 @@ def move_center(
             for motor in motors:
                 fault_check(motor)
         time.sleep(dt)
-        return q_cmd
+    return q_cmd
 
 
 def roation_center(
