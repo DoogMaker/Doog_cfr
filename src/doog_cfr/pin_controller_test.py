@@ -323,7 +323,7 @@ def move_center(
         distance: float,
         motors: list[dc.Motor],
         steps: int=100,
-        run_time: float=5.0) -> None:
+        run_time: float=5.0) -> np.ndarray:
     """
     model: pinocchio model
     data: pinocchio data
@@ -356,13 +356,12 @@ def move_center(
             print(f"step {i}: IK 未收敛 err={np.linalg.norm(err):.4f}")
         if np.abs(q_cmd[-12:]).max() > 1.396:
             print(f"step {i}: joint 超限 {np.abs(q_cmd[-12:]).max():.3f}")
-
         send_motors_rads(q_cmd[-12:].reshape(1,12), motors)
-
         if i%10 == 0:
             for motor in motors:
                 fault_check(motor)
         time.sleep(dt)
+        return q_cmd
 
 
 def roation_center(
