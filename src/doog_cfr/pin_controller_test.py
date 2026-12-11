@@ -501,7 +501,7 @@ if __name__ == "__main__":
            axis=2,
            distance=0.2,
            motors=motors,
-           steps=100,
+           steps=50,
            run_time=5.0)
         print("正在起身....")
 
@@ -516,7 +516,7 @@ if __name__ == "__main__":
             axis=0,
             distance=0.0,
             motors=motors,
-            steps=100,
+            steps=50,
             run_time=5.0)
         print("正在起身....")
 
@@ -632,7 +632,7 @@ if __name__ == "__main__":
             axis=2,
             distance=-0.0,
             motors=motors,
-            steps=100,
+            steps=50,
             run_time=5.0)
 
         for i in range(12):
