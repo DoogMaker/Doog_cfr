@@ -101,7 +101,7 @@ def send_motors_rads(
     Return:
         None
     """
-    with open("../rads.txt", "a") as f:
+    with open("rads.txt", "a") as f:
         np.savetxt(f, rads)
     for i in range(rads.shape[1]):
         if i in [2, 5, 8, 11]:
