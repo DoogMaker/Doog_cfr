@@ -51,6 +51,7 @@ def calculate_psi(phi: float) -> float:
     L2 = 205.0
     L3 = 20.0
     L4 = 220.0
+    limit_rad = 80*3.14/180
     THETA0 = np.deg2rad(4.4128)
     PHI0 = np.deg2rad(62.5)
     left_flag = True
@@ -75,7 +76,7 @@ def calculate_psi(phi: float) -> float:
     ay = x * ey + h * ex
     theta = np.arctan2(ay, ax)
     output = theta - THETA0
-    if 80 - abs(output) < 1e-9:
+    if limit_rad - abs(output) < 1e-9:
        print(f"超限{output*180/3.14}")
        if not left_flag:
            phi = -phi
@@ -343,12 +344,21 @@ def move_center(
         # 目标q初始化
 
     foot_pos = get_now_status(model, data, q_real).flatten()
-
+    q_seed = q_real.copy()
+    q_cmd = q_real.copy()
     q_target[axis] += distance
     for i in range(steps):
-        q_seed = (q_target - q_real)/steps*(i+1) + q_real
-        q_cmd, _ = ik_position(model, data, foot_pos, q_seed)
-        send_motors_rads(q_cmd[-12:].reshape(1,12), motors)  # pyright: ignore[reportPossiblyUnboundVariable]
+        q_seed[:7] = (q_target[:7] - q_real[:7])/steps*(i+1) + q_real[:7]
+        q_seed[7:] = q_cmd[7:]
+        q_cmd, err = ik_position(model, data, foot_pos, q_seed)
+
+        if np.linalg.norm(err) > 1e-3:
+            print(f"step {i}: IK 未收敛 err={np.linalg.norm(err):.4f}")
+        if np.abs(q_cmd[-12:]).max() > 1.396:
+            print(f"step {i}: joint 超限 {np.abs(q_cmd[-12:]).max():.3f}")
+
+        send_motors_rads(q_cmd[-12:].reshape(1,12), motors)
+
         if i%10 == 0:
             for motor in motors:
                 fault_check(motor)
@@ -454,20 +464,20 @@ if __name__ == "__main__":
 
         q_lie_zero: np.ndarray = np.array([
          -4.81178051e-05, -1.21556107e-07,  3.27352870e-02,
-         6.79088465e-07,-1.71446766e-05, -1.36214459e-07,  1.00000000e+00,
-         3.92588726e-05, 8.99156020e-05,  5.59917474e-04,
-         -4.87939081e-05, -8.92627668e-05, -5.73764288e-04,
-         -5.10143486e-05,  1.36261125e-04,  6.01486765e-04,
-          4.87187371e-05, -1.33299350e-04, -6.03178008e-04
+          6.79088465e-07, -1.71446766e-05, -1.36214459e-07,  1.00000000e+00,
+          5.0e-05,  8.9e-05,  5.8e-04,
+         -5.0e-05, -8.9e-05, -5.8e-04,
+         -5.0e-05,  1.3e-04,  5.8e-04,
+          5.0e-05, -1.3e-04, -5.8e-04
         ])
 
         q_stend_zero: np.ndarray = np.array([
           -4.58934163e-02, -1.85077733e-04,  1.79110292e-01,
            5.03014648e-04,  1.52949063e-04,  3.14108401e-04,  9.99999812e-01,
-           8.37828080e-03,  9.38231637e-01,  6.04102656e-01,
-          -7.86231515e-03, -9.13760676e-01, -6.07084080e-01,
-          -6.24162866e-03,  9.14291314e-01,  6.09987827e-01,
-           6.93474171e-03, -9.13754122e-01, -6.08178149e-01,
+           7.0e-03,  0.9,  0.6,
+          -7.0e-03, -0.9, -0.6,
+          -7.0e-03,  0.9,  0.6,
+           7.0e-03, -0.9, -0.6,
         ])
 
         # q_lie_joints_deg   = np.array([
@@ -489,19 +499,18 @@ if __name__ == "__main__":
 
         # 起身1
         print("正在起身1...")
-        move_center(
+        q_now = move_center(
            model=model,
            data=data,
            q_now=q_lie_zero,
            q_stable=q_stend_zero,
-           axis=2,
-           distance=0.15,
+           axis=0,
+           distance=0.00,
            motors=motors,
            steps=50,
            run_time=5.0)
         print("正在起身....")
 
-        q_now = q_stend_zero.copy()
         print("休眠5s")
         time.sleep(1)
 
@@ -605,12 +614,12 @@ if __name__ == "__main__":
 
         # 趴下
         print("正在趴下....")
-        move_center(
+        q_now = move_center(
             model=model,
             data=data,
             q_now=q_now,
             q_stable=q_lie_zero,
-            axis=2,
+            axis=0,
             distance=-0.0,
             motors=motors,
             steps=50,
