@@ -109,6 +109,7 @@ def send_motors_rads(
             motors[i].send_target_state_cmd(calculate_psi(-rads[0][i]))
         else:
             motors[i].send_target_state_cmd(rads[0][i])
+        time.sleep(0.005)
 
 
 def get_rads(motors: list[dc.Motor]) -> np.ndarray:
@@ -359,6 +360,7 @@ def move_center(
         if i%10 == 0:
             for motor in motors:
                 fault_check(motor)
+        time.sleep(dt)
     return q_cmd
 
 
@@ -505,7 +507,7 @@ if __name__ == "__main__":
            distance=0.00,
            motors=motors,
            steps=50,
-           run_time=5.0)
+           run_time=3.0)
         print("正在起身....")
 
         print("休眠5s")
@@ -620,7 +622,7 @@ if __name__ == "__main__":
             distance=-0.0,
             motors=motors,
             steps=50,
-            run_time=5.0)
+            run_time=3.0)
 
         for i in range(12):
             print_motor(motors[i],motors[i].recv_status(timeout=1.0))
