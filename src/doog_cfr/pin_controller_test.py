@@ -85,12 +85,6 @@ def calculate_psi(phi: float) -> float:
     return output
 
 
-# fault_code: MotorFaultCode_z | int
-# in_backoff: bool
-# valid_status: bool
-# mask: MotorFaultCode_mask
-# STATUS1: MotorFaultCode_ff
-# STATUS2: MotorFaultCode_ss
 def fault_check(motor: dc.Motor) -> None:
     fault_code = motor.check_motors()
     if fault_code is not None:
@@ -107,6 +101,8 @@ def send_motors_rads(
     Return:
         None
     """
+    with open("../rads.txt", "a") as f:
+        np.savetxt(f, rads)
     for i in range(rads.shape[1]):
         if i in [2, 5, 8, 11]:
             motors[i].send_target_state_cmd(calculate_psi(rads[0][i]))
