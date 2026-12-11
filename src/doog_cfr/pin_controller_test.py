@@ -120,10 +120,11 @@ def get_rads(motors: list[dc.Motor]) -> np.ndarray:
     Return:
         rads: np.ndarray((1,n))
     """
-    rads = np.zeros((1, len(motors)))
+    rad = np.zeros((1, len(motors)))
     for i in range(len(motors)):
-        rad = motors[i].get_rad()
-        if rad is not None:
+        result = motors[i].get_rad()
+        if result is not None:
+            rad, _ = result
             rads[0][i] = rad
     return rads
 
@@ -132,7 +133,7 @@ def write_rad_and_current(motors: list[dc.Motor]) -> None:
     """
     rads = np.zeros((1, len(motors)))
     currents = np.zeros((1, len(motors)))
-    for i, motor in motors:
+    for i, motor in enumerate(motors):
         result = motor.get_rad(timeout=0.1)
         if result is not None:
             rad, current = result
