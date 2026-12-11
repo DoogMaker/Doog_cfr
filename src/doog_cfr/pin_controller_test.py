@@ -52,7 +52,7 @@ def calculate_psi(phi: float) -> float:
     L3 = 20.0
     L4 = 220.0
     THETA0 = np.deg2rad(4.4128)
-    PHI0 = np.deg2rad(62.2309)
+    PHI0 = np.deg2rad(62.5)
     left_flag = True
     if phi < 0:
         phi = -phi

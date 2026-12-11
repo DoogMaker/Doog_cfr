@@ -22,6 +22,6 @@ from doog_cfr.pin_controller_test import (
     calculate_psi,)
 
 if __name__ ==  "__main__":
-    rad = -0.8
+    rad = -0.0
     or_rad = calculate_psi(rad) * 180/3.14
     print(f"从动杆角度为:{rad} 主动杆角度为: {or_rad}")
