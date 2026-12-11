@@ -56,8 +56,9 @@ if __name__ == "__main__":
         print("电机切换模式成功 请脱手")
         time.sleep(5)
 
+        rad = np.array([0, 0.8, 0.8])
         for i in range(1,3):
-            motors[i].send_target_state_cmd(q_tar[i])
+            send_motors_rads(rad, motors)
             time.sleep(0.1)
         print("伸长")
         time.sleep(5)
@@ -67,8 +68,9 @@ if __name__ == "__main__":
             print(f"{motors[i].get_rad()}")
         time.sleep(0.2)
 
+        rad = np.array([0, 0, 0])
         for i in range(1,3):
-            motors[i].send_target_state_cmd(0.0)
+            send_motors_rads(rad, motors)
             time.sleep(0.1)
         print("收缩")
 
