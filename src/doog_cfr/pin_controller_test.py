@@ -495,7 +495,7 @@ if __name__ == "__main__":
            q_now=q_lie_zero,
            q_stable=None,
            axis=2,
-           distance=0.2,
+           distance=0.15,
            motors=motors,
            steps=50,
            run_time=5.0)
