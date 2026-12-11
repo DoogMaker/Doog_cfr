@@ -105,7 +105,7 @@ def send_motors_rads(
         np.savetxt(f, rads)
     for i in range(rads.shape[1]):
         if i in [2, 5, 8, 11]:
-            motors[i].send_target_state_cmd(calculate_psi(rads[0][i]))
+            motors[i].send_target_state_cmd(calculate_psi(-rads[0][i]))
         else:
             motors[i].send_target_state_cmd(rads[0][i])
         time.sleep(0.03)
