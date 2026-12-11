@@ -6,6 +6,84 @@ import pinocchio as pin
 from numpy.linalg import norm, solve
 from numpy.typing import NDArray
 
+def calculate_phi(psi: float) -> float:
+    """
+    输入电机角度，计算关节角度。
+
+    Parameters:
+        psi: 电机相对零点角度 (rad)
+
+    Returns:
+        关节相对零点角度 (rad)
+    """
+    L1 = 25.0
+    L2 = 205.0
+    L3 = 20.0
+    L4 = 220.0
+    THETA0 = np.deg2rad(4.4128)
+    PHI0 = np.deg2rad(62.2309)
+    theta = THETA0 + psi
+    L = np.sqrt(
+        L4**2 + L1**2 - 2 * L1 * L4 * np.cos(theta)
+    )
+    gamma = np.arctan2(
+        L1 * np.sin(theta),
+        L1 * np.cos(theta) - L4
+    )
+    cos_delta = (L**2 + L3**2 - L2**2) / (2 * L3 * L)
+    if not -1.0 <= cos_delta <= 1.0:
+        raise ValueError("主动杆角度超出机构可动范围")
+    delta = np.arccos(cos_delta)
+    phi = gamma - delta
+    return phi - PHI0
+
+def calculate_psi(phi: float) -> float:
+    """
+    输入从动杆角度，计算主动杆角度。
+
+    Parameters:
+        phi: 从动杆相对零点角度 (rad)
+
+    Returns:
+        主动杆相对零点角度 (rad)
+    """
+    L1 = 25.0
+    L2 = 205.0
+    L3 = 20.0
+    L4 = 220.0
+    THETA0 = np.deg2rad(4.4128)
+    PHI0 = np.deg2rad(62.2309)
+    left_flag = True
+    if phi < 0:
+        phi = -phi
+        left_flag = False
+    phi_abs = PHI0 + phi
+    bx = L4 + L3 * np.cos(phi_abs)
+    by = L3 * np.sin(phi_abs)
+    r = np.hypot(bx, by)
+    x = (L1**2 - L2**2 + r**2) / (2 * r)
+    h2 = L1**2 - x**2
+    if h2 < -1e-9:
+        print("从动杆角度超出机构可动范围")
+        if not left_flag:
+            phi = -phi
+        return phi
+    h = np.sqrt(max(0.0, h2))
+    ex = bx / r
+    ey = by / r
+    ax = x * ex - h * ey
+    ay = x * ey + h * ex
+    theta = np.arctan2(ay, ax)
+    output = theta - THETA0
+    if 80 - abs(output) < 1e-9:
+       print(f"超限{output*180/3.14}")
+       if not left_flag:
+           phi = -phi
+       return phi
+    if not left_flag:
+        output = -output
+    return output
+
 
 def send_motors_rads(
         rads: np.ndarray,
@@ -19,7 +97,10 @@ def send_motors_rads(
         None
     """
     for i in range(rads.shape[1]):
-        motors[i].send_target_state_cmd(rads[0][i])
+        if i in [2, 5, 8, 11]:
+            motors[i].send_target_state_cmd(calculate_psi(rads[0][i]))
+        else:
+            motors[i].send_target_state_cmd(rads[0][i])
         time.sleep(0.03)
 
 
