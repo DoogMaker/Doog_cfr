@@ -359,7 +359,6 @@ def move_center(
         if i%10 == 0:
             for motor in motors:
                 fault_check(motor)
-        time.sleep(dt)
     return q_cmd
 
 
