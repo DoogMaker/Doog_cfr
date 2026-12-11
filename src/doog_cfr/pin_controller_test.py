@@ -109,7 +109,6 @@ def send_motors_rads(
             motors[i].send_target_state_cmd(calculate_psi(-rads[0][i]))
         else:
             motors[i].send_target_state_cmd(rads[0][i])
-        time.sleep(0.01)
 
 
 def get_rads(motors: list[dc.Motor]) -> np.ndarray:
