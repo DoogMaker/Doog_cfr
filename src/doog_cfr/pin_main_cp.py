@@ -329,7 +329,7 @@ if __name__ == "__main__":
         steps2 = 125
         q_pin_zero = translate_q(viewthreading.q_mj.copy())
         print(q_pin_zero)
-        change_center(viewthreading, 2, 0.2, model, data, steps1, dt)
+        change_center(viewthreading, 2, 0.15, model, data, steps1, dt)
         change_center(viewthreading, 0, -44.78/1000, model, data, steps1, dt)
         q_pin_zero = translate_q(viewthreading.q_mj.copy())
         print(q_pin_zero)
