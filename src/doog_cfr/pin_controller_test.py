@@ -85,6 +85,17 @@ def calculate_psi(phi: float) -> float:
     return output
 
 
+# fault_code: MotorFaultCode_z | int
+# in_backoff: bool
+# valid_status: bool
+# mask: MotorFaultCode_mask
+# STATUS1: MotorFaultCode_ff
+# STATUS2: MotorFaultCode_ss
+def fault_check(motor: dc.Motor) -> None:
+    fault_code = motor.check_motors()
+    if fault_code is not None:
+        print(f"fault_code: {fault_code.fault_code}")
+
 def send_motors_rads(
         rads: np.ndarray,
         motors: list[dc.Motor]) -> None:
@@ -342,6 +353,9 @@ def move_center(
         q_seed = (q_target - q_real)/steps*(i+1) + q_real
         q_cmd, _ = ik_position(model, data, foot_pos, q_seed)
         send_motors_rads(q_cmd[-12:].reshape(1,12), motors)  # pyright: ignore[reportPossiblyUnboundVariable]
+        if i%10 == 0:
+            for motor in motors:
+                fault_check(motor)
         time.sleep(dt)
 
 
@@ -478,6 +492,7 @@ if __name__ == "__main__":
         # 初始化所有
 
         # 起身1
+        print("正在起身1...")
         move_center(
            model=model,
            data=data,
